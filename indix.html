@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌳 นักสำรวจจักรวาล BST</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #020617);
+    color: white;
+    text-align: center;
+    margin: 0;
+}
+
+header {
+    padding: 20px;
+    font-size: 30px;
+    font-weight: bold;
+    background: black;
+    color: #00f7ff;
+    box-shadow: 0 0 20px #00f7ff;
+}
+
+section {
+    margin: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 0 15px rgba(0,255,255,0.2);
+}
+
+input, button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    background: #00f7ff;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff00ea;
+    color: white;
+    transform: scale(1.05);
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tree {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.node {
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 50%;
+    background: #00f7ff;
+    color: black;
+    font-weight: bold;
+    box-shadow: 0 0 10px #00f7ff;
+}
+
+.children {
+    display: flex;
+    justify-content: space-around;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🌳 ระบบเรียนรู้ Binary Search Tree (BST) แบบภาพเข้าใจง่าย
+</header>
+
+<section>
+<h2>📚 BST คืออะไร?</h2>
+<p>
+Binary Search Tree (BST) คือโครงสร้างข้อมูลแบบต้นไม้  
+โดยโหนดด้านซ้ายจะมีค่าน้อยกว่าโหนดแม่  
+และโหนดด้านขวาจะมีค่ามากกว่าโหนดแม่  
+จึงทำให้การค้นหา เพิ่ม และลบข้อมูลทำได้รวดเร็ว
+</p>
+</section>
+
+<section>
+<h2>🎮 เกมทายตัวเลขใน BST</h2>
+<p>ทายเลขลับ (1 - 100)</p>
+<input type="number" id="guessInput">
+<button onclick="guessGame()">ทายตัวเลข</button>
+<div id="gameResult"></div>
+</section>
+
+<section>
+<h2>🌳 จัดการข้อมูลในต้นไม้ BST (CRUD)</h2>
+<input type="number" id="value" placeholder="กรอกตัวเลข">
+<br>
+<button onclick="insertValue()">➕ เพิ่มข้อมูล (Insert)</button>
+<button onclick="searchValue()">🔍 ค้นหาข้อมูล (Search)</button>
+<button onclick="deleteValue()">❌ ลบข้อมูล (Delete)</button>
+<button onclick="showTree()">📊 แสดงการเรียง Inorder</button>
+
+<h3>📋 ข้อมูลเรียงจากน้อยไปมาก:</h3>
+<ul id="output"></ul>
+</section>
+
+<section>
+<h2>🌳 แผงผังโครงสร้างต้นไม้ BST (ดูภาพจริง)</h2>
+<div id="treeView"></div>
+</section>
+
+<script>
+// Node
+class Node {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+// BST
+class BST {
+    constructor() {
+        this.root = null;
+    }
+
+    insert(value) {
+        this.root = this.insertNode(this.root, value);
+        renderTree();
+    }
+
+    insertNode(root, value) {
+        if (root === null) return new Node(value);
+        if (value < root.value)
+            root.left = this.insertNode(root.left, value);
+        else if (value > root.value)
+            root.right = this.insertNode(root.right, value);
+        return root;
+    }
+
+    search(value, root = this.root) {
+        if (!root) return false;
+        if (value === root.value) return true;
+        if (value < root.value) return this.search(value, root.left);
+        return this.search(value, root.right);
+    }
+
+    delete(value) {
+        this.root = this.deleteNode(this.root, value);
+        renderTree();
+    }
+
+    deleteNode(root, value) {
+        if (!root) return null;
+
+        if (value < root.value) {
+            root.left = this.deleteNode(root.left, value);
+        } else if (value > root.value) {
+            root.right = this.deleteNode(root.right, value);
+        } else {
+            if (!root.left) return root.right;
+            if (!root.right) return root.left;
+
+            let min = this.findMin(root.right);
+            root.value = min.value;
+            root.right = this.deleteNode(root.right, min.value);
+        }
+        return root;
+    }
+
+    findMin(root) {
+        while (root.left) root = root.left;
+        return root;
+    }
+
+    inorder(root = this.root, result = []) {
+        if (root) {
+            this.inorder(root.left, result);
+            result.push(root.value);
+            this.inorder(root.right, result);
+        }
+        return result;
+    }
+}
+
+const tree = new BST();
+
+// CRUD
+function insertValue() {
+    const value = parseInt(document.getElementById("value").value);
+    if (!isNaN(value)) {
+        tree.insert(value);
+        alert("เพิ่มโหนดสำเร็จ!");
+    }
+}
+
+function searchValue() {
+    const value = parseInt(document.getElementById("value").value);
+    const found = tree.search(value);
+    alert(found ? "พบข้อมูลใน BST" : "ไม่พบข้อมูล");
+}
+
+function deleteValue() {
+    const value = parseInt(document.getElementById("value").value);
+    tree.delete(value);
+    alert("ลบข้อมูลเรียบร้อย");
+}
+
+function showTree() {
+    const list = tree.inorder();
+    const output = document.getElementById("output");
+    output.innerHTML = "";
+    list.forEach(v => {
+        const li = document.createElement("li");
+        li.textContent = "โหนด: " + v;
+        output.appendChild(li);
+    });
+}
+
+// วาดแผงผังต้นไม้ (Visualization)
+function renderTree() {
+    const container = document.getElementById("treeView");
+    container.innerHTML = "";
+    if (!tree.root) return;
+
+    function draw(node) {
+        if (!node) return "";
+        return `
+        <div class="tree">
+            <div>
+                <div class="node">${node.value}</div>
+                <div class="children">
+                    ${node.left ? draw(node.left) : "<div></div>"}
+                    ${node.right ? draw(node.right) : "<div></div>"}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    container.innerHTML = draw(tree.root);
+}
+
+// เกม
+let secret = Math.floor(Math.random() * 100) + 1;
+function guessGame() {
+    const guess = parseInt(document.getElementById("guessInput").value);
+    let msg = "";
+    if (guess === secret) msg = "🎉 ถูกต้อง! คุณเข้าใจการทำงานของ BST แล้ว!";
+    else if (guess > secret) msg = "ค่ามากเกินไป → เปรียบเหมือนไปทางขวาของต้นไม้";
+    else msg = "ค่าน้อยเกินไป → เปรียบเหมือนไปทางซ้ายของต้นไม้";
+    document.getElementById("gameResult").textContent = msg;
+}
+</script>
+
+</body>
+</html>
